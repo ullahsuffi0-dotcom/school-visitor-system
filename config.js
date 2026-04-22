@@ -5,10 +5,10 @@
 // ================================================================
 
 window.SCHOOL_FIREBASE_CONFIG = {
-  apiKey:            "PASTE_YOUR_API_KEY_HERE",
-  authDomain:        "PASTE_YOUR_AUTH_DOMAIN_HERE",
-  projectId:         "PASTE_YOUR_PROJECT_ID_HERE",
-  storageBucket:     "PASTE_YOUR_STORAGE_BUCKET_HERE",
-  messagingSenderId: "PASTE_YOUR_MESSAGING_SENDER_ID_HERE",
-  appId:             "PASTE_YOUR_APP_ID_HERE"
+  apiKey:            "AIzaSyCh6qZsWuyHuWHzZy8Rvs-4Ex0OcdJ9DOw",
+  authDomain:        "uisckep-d7414.firebaseapp.com",
+  projectId:         "uisckep-d7414E",
+  storageBucket:     "uisckep-d7414.firebasestorage.app",
+  messagingSenderId: "654350857021",
+  appId:             "1:654350857021:web:b82e86940730193bf20b54"
 };
