@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Unaizah International School — Admin Desk</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--navy:#1a2980;--teal:#26d0ce;--bg:#f0f4ff;--white:#fff;--surface:#f8faff;--border:#e8edf8;--text:#111827;--muted:#6b7280;--orange:#f59e0b;--red:#ef4444;--purple:#7c3aed;--green:#10b981}
+body{background:var(--bg);font-family:'Plus Jakarta Sans',sans-serif;min-height:100vh;color:var(--text)}
+
+#alertOverlay{display:none;position:fixed;inset:0;z-index:9999;pointer-events:none;border:6px solid var(--orange);animation:blink-frame 0.5s ease-in-out 6}
+#alertOverlay.show{display:block}
+@keyframes blink-frame{0%,100%{opacity:0}50%{opacity:1}}
+#alertBanner{display:none;position:fixed;top:0;left:0;right:0;z-index:10000;background:linear-gradient(90deg,#f59e0b,#ef4444);color:white;padding:16px 24px;font-size:16px;font-weight:700;text-align:center;animation:slide-down 0.35s ease;box-shadow:0 4px 20px rgba(245,158,11,0.4)}
+#alertBanner.show{display:block}
+@keyframes slide-down{from{transform:translateY(-100%);opacity:0}to{transform:translateY(0);opacity:1}}
+
+header{background:var(--navy);padding:0 28px;height:60px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100;box-shadow:0 2px 16px rgba(26,41,128,0.25)}
+.logo{display:flex;align-items:center;gap:10px}
+.logo-icon{width:34px;height:34px;background:rgba(255,255,255,0.15);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:18px}
+.logo-name{color:white;font-size:16px;font-weight:700}
+.logo-sub{color:rgba(255,255,255,0.55);font-size:11px}
+.hright{display:flex;align-items:center;gap:10px}
+.live-pill{display:flex;align-items:center;gap:6px;background:rgba(16,185,129,0.15);border:1px solid rgba(16,185,129,0.35);color:#34d399;font-size:12px;font-weight:600;padding:5px 12px;border-radius:20px}
+.ld{width:7px;height:7px;background:#10b981;border-radius:50%;animation:breathe 2s infinite}
+@keyframes breathe{0%,100%{opacity:1;transform:scale(1)}50%{opacity:0.5;transform:scale(0.7)}}
+.ts{color:rgba(255,255,255,0.45);font-size:11px}
+.bh{background:rgba(255,255,255,0.1);border:1px solid rgba(255,255,255,0.2);color:white;font-family:'Plus Jakarta Sans',sans-serif;font-size:12px;font-weight:500;padding:6px 14px;border-radius:8px;cursor:pointer;transition:background 0.2s}
+.bh:hover{background:rgba(255,255,255,0.2)}
+
+.stats-row{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;padding:20px 28px 0}
+.stat{background:white;border:1px solid var(--border);border-radius:14px;padding:16px 20px;position:relative;overflow:hidden}
+.stat::before{content:'';position:absolute;top:0;left:0;right:0;height:3px}
+.s-total::before{background:linear-gradient(90deg,var(--navy),var(--teal))}.s-pickup::before{background:var(--orange)}.s-principal::before{background:var(--red)}.s-vp::before{background:var(--purple)}.s-teacher::before{background:var(--green)}
+.slabel{font-size:11px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:0.4px;margin-bottom:8px}
+.snum{font-size:32px;font-weight:700;letter-spacing:-1px}
+.s-total .snum{color:var(--navy)}.s-pickup .snum{color:var(--orange)}.s-principal .snum{color:var(--red)}.s-vp .snum{color:var(--purple)}.s-teacher .snum{color:var(--green)}
+
+.main{display:grid;grid-template-columns:1fr 360px;gap:20px;padding:20px 28px 40px}
+.panel{background:white;border:1px solid var(--border);border-radius:16px;overflow:hidden;margin-bottom:16px}
+.ph{padding:16px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;background:var(--surface)}
+.ptitle{font-size:13px;font-weight:700;color:var(--navy);text-transform:uppercase;letter-spacing:0.5px}
+.pb{padding:20px}
+
+.log-ctrl{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+input[type=date]{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:7px 10px;font-size:12px;font-family:'Plus Jakarta Sans',sans-serif;color:var(--text);outline:none}
+input[type=date]:focus{border-color:var(--navy)}
+.bsm{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:7px 14px;font-size:12px;font-weight:600;font-family:'Plus Jakarta Sans',sans-serif;color:var(--text);cursor:pointer}
+.bsm:hover{background:#eef2ff;border-color:#c7d2fe}
+.bsm.pri{background:var(--navy);border-color:var(--navy);color:white}
+
+.feed{max-height:calc(100vh - 300px);overflow-y:auto;margin-top:14px;padding-right:4px}
+.feed::-webkit-scrollbar{width:4px}
+.feed::-webkit-scrollbar-thumb{background:#e5e7eb;border-radius:2px}
+.vc{display:flex;align-items:center;gap:14px;padding:14px 16px;border:1.5px solid var(--border);border-radius:12px;margin-bottom:8px;position:relative;background:white;transition:all 0.25s}
+.vc.new{border-color:var(--orange);box-shadow:0 0 0 3px rgba(245,158,11,0.12);animation:arrive 0.45s cubic-bezier(0.175,0.885,0.32,1.275)}
+@keyframes arrive{0%{transform:translateY(-8px) scale(0.97);opacity:0}100%{transform:translateY(0) scale(1);opacity:1}}
+.ntag{position:absolute;top:8px;right:10px;background:var(--orange);color:white;font-size:10px;font-weight:700;padding:2px 7px;border-radius:4px}
+.av{width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:700;flex-shrink:0}
+.av-pickup{background:#fef3c7;color:#d97706}.av-principal{background:#fee2e2;color:#dc2626}.av-vp{background:#ede9fe;color:#7c3aed}.av-teacher{background:#d1fae5;color:#059669}.av-leaving{background:#fce7f3;color:#be185d}
+.vi{flex:1;min-width:0}
+.vn{font-size:14px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vm{display:flex;gap:8px;align-items:center;margin-top:3px}
+.vcls{font-size:11px;font-weight:600;background:var(--surface);border:1px solid var(--border);border-radius:5px;padding:2px 7px;color:var(--navy)}
+.vt{font-size:11px;color:var(--muted)}
+.badge{font-size:11px;font-weight:600;padding:5px 10px;border-radius:7px;flex-shrink:0;text-align:center;min-width:90px}
+.b-pickup{background:#fef3c7;color:#92400e;border:1px solid #fcd34d}.b-principal{background:#fee2e2;color:#991b1b;border:1px solid #fca5a5}.b-vp{background:#ede9fe;color:#5b21b6;border:1px solid #c4b5fd}.b-teacher{background:#d1fae5;color:#065f46;border:1px solid #6ee7b7}.b-leaving{background:#fce7f3;color:#9d174d;border:1px solid #f9a8d4}
+.empty{text-align:center;padding:50px 20px;color:var(--muted)}
+.empty-icon{font-size:36px;margin-bottom:10px}
+
+.ifield{width:100%;background:var(--surface);border:1.5px solid var(--border);border-radius:10px;padding:10px 14px;font-size:13px;font-family:'Plus Jakarta Sans',sans-serif;color:var(--text);outline:none;margin-bottom:8px}
+.ifield:focus{border-color:var(--navy)}
+.bfull{width:100%;border-radius:10px;padding:11px;font-size:13px;font-weight:700;font-family:'Plus Jakarta Sans',sans-serif;cursor:pointer;border:none;margin-bottom:8px}
+.bfull.navy{background:var(--navy);color:white}.bfull.navy:hover{opacity:0.88}
+.bfull.outline{background:white;border:1.5px solid var(--border);color:var(--navy)}.bfull.outline:hover{background:var(--surface)}
+
+.sbadge{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:600;padding:4px 10px;border-radius:6px}
+.sbadge.ok{background:#d1fae5;color:#065f46}.sbadge.err{background:#fee2e2;color:#991b1b}.sbadge.idle{background:#f3f4f6;color:var(--muted)}
+
+.tr{display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-top:1px solid var(--border);margin-top:6px}
+.tl{font-size:13px;color:var(--muted)}
+.tog{width:40px;height:24px;background:#e5e7eb;border-radius:12px;cursor:pointer;position:relative;border:none;transition:background 0.2s}
+.tog.on{background:var(--green)}.tog-t{width:18px;height:18px;background:white;border-radius:50%;position:absolute;top:3px;left:3px;transition:left 0.2s;box-shadow:0 1px 4px rgba(0,0,0,0.2)}
+.tog.on .tog-t{left:19px}
+
+.qrbox{background:var(--surface);border:1.5px dashed var(--border);border-radius:12px;min-height:130px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:16px;margin-bottom:10px}
+.qrhint{font-size:12px;color:var(--muted);text-align:center}
+.divider{height:1px;background:var(--border);margin:14px 0}
+
+/* conn status bar */
+.conn-bar{padding:10px 20px;font-size:13px;font-weight:600;text-align:center;display:flex;align-items:center;justify-content:center;gap:8px}
+.conn-bar.ok{background:#d1fae5;color:#065f46}
+.conn-bar.err{background:#fee2e2;color:#991b1b}
+.conn-bar.idle{background:#fef9c3;color:#713f12}
+
+/* firebase fields */
+.fb-fields{display:grid;gap:6px}
+.cfg-row{display:grid;grid-template-columns:110px 1fr;gap:8px;align-items:center}
+.cfg-label{font-size:12px;font-weight:600;color:var(--muted)}
+.cfg-input{background:var(--surface);border:1.5px solid var(--border);border-radius:8px;padding:8px 12px;font-size:12px;font-family:monospace;color:var(--text);outline:none;width:100%}
+.cfg-input:focus{border-color:var(--navy)}
+.howto{background:linear-gradient(135deg,#eef2ff,#f0fdf4);border:1px solid #c7d2fe;border-radius:12px;padding:14px 16px;font-size:12px;color:#374151;line-height:1.7}
+.howto strong{color:var(--navy);font-weight:700}
+.howto ol{padding-left:16px;margin-top:6px}
+.howto li{margin-bottom:3px}
+</style>
+</head>
+<body>
+
+<div id="alertOverlay"></div>
+<div id="alertBanner"></div>
+
+<header>
+  <div class="logo">
+    <div class="logo-icon">🏫</div>
+    <div><div class="logo-name">Unaizah International School</div><div class="logo-sub">Admin Desk — Visitor Management</div></div>
+  </div>
+  <div class="hright">
+    <div class="live-pill"><div class="ld"></div>LIVE</div>
+    <span class="ts" id="lastUpdate">Connecting…</span>
+    <button class="bh" onclick="downloadCSV()">↓ Export CSV</button>
+    <button class="bh" onclick="clearTodayConfirm()">Clear Today</button>
+  </div>
+</header>
+
+<div class="stats-row">
+  <div class="stat s-total"><div class="slabel">Today Total</div><div class="snum" id="st-total">0</div></div>
+  <div class="stat s-pickup"><div class="slabel">Early Pickup</div><div class="snum" id="st-pickup">0</div></div>
+  <div class="stat s-principal"><div class="slabel">Principal Mtg</div><div class="snum" id="st-principal">0</div></div>
+  <div class="stat s-vp"><div class="slabel">VP Meeting</div><div class="snum" id="st-vp">0</div></div>
+  <div class="stat s-teacher"><div class="slabel">Teacher Mtg</div><div class="snum" id="st-teacher">0</div></div>
+</div>
+
+<div class="main">
+  <!-- LEFT -->
+  <div>
+    <div class="panel">
+      <div class="ph">
+        <span class="ptitle">📋 Live Visitor Log</span>
+        <div class="log-ctrl">
+          <input type="date" id="filterDate">
+          <button class="bsm" onclick="applyFilter()">Filter</button>
+          <button class="bsm" onclick="clearFilter()">Today</button>
+          <button class="bsm pri" onclick="downloadCSV()">↓ CSV</button>
+        </div>
+      </div>
+      <!-- connection status bar -->
+      <div class="conn-bar idle" id="connBar">⏳ Not connected to Firebase yet</div>
+      <div style="padding:0 20px 20px">
+        <div class="feed" id="visitFeed">
+          <div class="empty" id="emptyMsg"><div class="empty-icon">📭</div><div>No visitors yet — waiting for check-ins</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- RIGHT -->
+  <div>
+    <!-- Firebase Setup -->
+    <div class="panel">
+      <div class="ph">
+        <span class="ptitle">🔥 Firebase Config</span>
+        <span class="sbadge idle" id="fbBadge">Not connected</span>
+      </div>
+      <div class="pb">
+        <div class="howto" style="margin-bottom:14px">
+          <strong>Paste your Firebase config values below.</strong><br>
+          Find them at: <strong>console.firebase.google.com</strong> → Your project → Project Settings → Your apps → SDK setup → Config
+        </div>
+        <div class="fb-fields">
+          <div class="cfg-row"><span class="cfg-label">apiKey</span><input class="cfg-input" id="fb-apiKey" placeholder="AIzaSy…"></div>
+          <div class="cfg-row"><span class="cfg-label">authDomain</span><input class="cfg-input" id="fb-authDomain" placeholder="xyz.firebaseapp.com"></div>
+          <div class="cfg-row"><span class="cfg-label">projectId</span><input class="cfg-input" id="fb-projectId" placeholder="my-project-id"></div>
+          <div class="cfg-row"><span class="cfg-label">storageBucket</span><input class="cfg-input" id="fb-storageBucket" placeholder="xyz.appspot.com"></div>
+          <div class="cfg-row"><span class="cfg-label">messagingSenderId</span><input class="cfg-input" id="fb-msid" placeholder="123456789"></div>
+          <div class="cfg-row"><span class="cfg-label">appId</span><input class="cfg-input" id="fb-appId" placeholder="1:123:web:abc…"></div>
+        </div>
+        <button class="bfull navy" style="margin-top:12px" onclick="saveAndConnect()">💾 Save Config & Connect</button>
+        <div id="connMsg" style="font-size:12px;color:var(--muted);text-align:center;min-height:18px"></div>
+
+        <!-- IMPORTANT: config.js download -->
+        <div class="divider"></div>
+        <div style="font-size:12px;color:#374151;line-height:1.6;background:#fef3c7;border:1px solid #fde047;border-radius:9px;padding:12px">
+          <strong style="color:#92400e">⚡ Make parent form work too:</strong><br>
+          After saving above, click this button to download an updated <code>config.js</code> — then re-upload your site folder to Netlify.
+        </div>
+        <button class="bfull outline" style="margin-top:8px" onclick="downloadConfigJs()">⬇️ Download config.js (for Netlify)</button>
+      </div>
+    </div>
+
+    <!-- QR Code -->
+    <div class="panel">
+      <div class="ph">
+        <span class="ptitle">📱 Gate QR Code</span>
+        <span class="sbadge idle" id="qrBadge">Not set</span>
+      </div>
+      <div class="pb">
+        <div class="qrbox" id="qrBox"><div style="font-size:32px">⬜</div><div class="qrhint">Enter your Netlify URL below</div></div>
+        <input class="ifield" id="formUrl" placeholder="https://your-site.netlify.app">
+        <button class="bfull navy" onclick="generateQR()">Generate QR Code</button>
+        <button class="bfull outline" onclick="printQR()">🖨️ Print QR for Gate</button>
+        <div class="tr">
+          <span class="tl">🔔 Sound alert on new visitor</span>
+          <button class="tog on" id="soundTog" onclick="toggleSound()"><div class="tog-t"></div></button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Firestore Rules reminder -->
+    <div class="panel">
+      <div class="ph"><span class="ptitle">🔒 Firestore Rules Check</span></div>
+      <div class="pb">
+        <div class="howto">
+          If visitors are submitting but you see nothing here, check your Firestore rules:
+          <ol style="margin-top:8px">
+            <li>Go to <strong>console.firebase.google.com</strong></li>
+            <li>Firestore Database → <strong>Rules</strong> tab</li>
+            <li>Make sure rules say <strong>allow read, write: if true;</strong></li>
+            <li>Click <strong>Publish</strong></li>
+          </ol>
+          <div style="margin-top:8px;background:white;border:1px solid #c7d2fe;border-radius:6px;padding:10px;font-family:monospace;font-size:11px;color:#1a2980">
+            rules_version = '2';<br>
+            service cloud.firestore {<br>
+            &nbsp;&nbsp;match /databases/{db}/documents {<br>
+            &nbsp;&nbsp;&nbsp;&nbsp;match /{doc=**} {<br>
+            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;allow read, write: if true;<br>
+            &nbsp;&nbsp;&nbsp;&nbsp;}<br>
+            &nbsp;&nbsp;}<br>
+            }
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- Load saved config (if any) -->
+<script src="config.js" onerror="console.log('No config.js found yet')"></script>
+
+<script type="module">
+import { initializeApp, getApps, deleteApp } from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js';
+import { getFirestore, collection, onSnapshot, query, orderBy, deleteDoc, getDocs } from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js';
+
+let db = null, unsub = null, soundOn = true, allEntries = [], filterDateVal = '', newBatch = 0;
+
+// ── helpers ──────────────────────────────────────────────────
+function badge(r){ const v=(r||'').toLowerCase(); if(v.includes('pickup'))return'pickup'; if(v==='early leaving'||v.includes('early leaving'))return'leaving'; if(v.includes('vice')||v.includes('vp'))return'vp'; if(v.includes('principal'))return'principal'; return'teacher'; }
+function emoji(r){ const v=(r||'').toLowerCase(); if(v.includes('pickup'))return'🚗'; if(v.includes('early leaving'))return'🏃'; if(v.includes('vice')||v.includes('vp'))return'🎓'; if(v.includes('principal'))return'🏛️'; return'📚'; }
+function fmt(ts){ try{return new Date(ts).toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit',hour12:true})}catch{return'--'} }
+function initials(n){ return(n||'?').trim().split(' ').map(w=>w[0]).join('').toUpperCase().slice(0,2)||'?'; }
+function isOnDate(ts,d){ if(!d)return true; try{const x=new Date(ts);return`${x.getFullYear()}-${String(x.getMonth()+1).padStart(2,'0')}-${String(x.getDate()).padStart(2,'0')}`===d}catch{return false} }
+function clock(){ document.getElementById('lastUpdate').textContent='Updated '+new Date().toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit',second:'2-digit'}); }
+
+// ── Firebase init ────────────────────────────────────────────
+function initFB(cfg){
+  try{
+    if(getApps().length) getApps().forEach(a=>{ try{deleteApp(a)}catch(e){} });
+    const app = initializeApp(cfg);
+    db = getFirestore(app);
+    setStatus('ok','✓ Connected to Firebase — listening for visitors');
+    document.getElementById('fbBadge').textContent='Connected';
+    document.getElementById('fbBadge').className='sbadge ok';
+    listen();
+    return true;
+  }catch(e){
+    setStatus('err','❌ Firebase error: '+e.message);
+    document.getElementById('fbBadge').textContent='Error';
+    document.getElementById('fbBadge').className='sbadge err';
+    return false;
+  }
+}
+
+function setStatus(type, msg){
+  const bar = document.getElementById('connBar');
+  bar.textContent = msg;
+  bar.className = 'conn-bar ' + type;
+  document.getElementById('connMsg').textContent = msg;
+}
+
+// ── real-time listener ───────────────────────────────────────
+function listen(){
+  if(unsub){ unsub(); unsub=null; }
+  const q = query(collection(db,'visitors'), orderBy('createdAt','asc'));
+  let firstLoad = true;
+  unsub = onSnapshot(q,
+    snap => {
+      const docs = [];
+      snap.forEach(d => { const data=d.data(); docs.push({id:d.id,...data, timestamp:data.timestamp||new Date().toISOString()}); });
+      
+      if(!firstLoad && docs.length > allEntries.length){
+        const newOnes = docs.slice(allEntries.length);
+        newBatch = newOnes.length;
+        triggerAlert(newOnes);
+      } else { newBatch = 0; }
+
+      firstLoad = false;
+      allEntries = [...docs].reverse(); // newest first for display
+      render(); updateStats(); clock();
+    },
+    err => {
+      setStatus('err','❌ Listener error: '+err.message+' — check Firestore rules');
+    }
+  );
+}
+
+// ── alert ────────────────────────────────────────────────────
+function triggerAlert(newOnes){
+  const e = newOnes[0];
+  const icons={'Early Child Pickup':'🚗','Principal Meeting':'🏛️','Vice Principal Meeting':'🎓','Teacher Meeting':'📚','Early Leaving':'🏃'};
+  const earlyNote = (e.reason==='Early Child Pickup' && e.earlyReason) ? ` &nbsp;|&nbsp; 🏃 ${e.earlyReason}` : '';
+  document.getElementById('alertBanner').innerHTML=`${icons[e.reason]||'👋'} &nbsp; NEW VISITOR: &nbsp;<strong>${e.studentName}</strong> &nbsp;—&nbsp; ${e.className} &nbsp;|&nbsp; ${e.reason}${earlyNote} &nbsp;|&nbsp; ${fmt(e.timestamp)}`;
+  document.getElementById('alertBanner').classList.add('show');
+  document.getElementById('alertOverlay').classList.add('show');
+  if(soundOn) beep();
+  setTimeout(()=>document.getElementById('alertOverlay').classList.remove('show'),4500);
+  setTimeout(()=>document.getElementById('alertBanner').classList.remove('show'),7000);
+}
+
+function beep(){
+  try{
+    const ac=new(window.AudioContext||window.webkitAudioContext)();
+    [[0,880],[0.2,1100],[0.4,880]].forEach(([t,f])=>{
+      const o=ac.createOscillator(),g=ac.createGain();
+      o.connect(g);g.connect(ac.destination);o.frequency.value=f;o.type='sine';
+      const s=ac.currentTime+t;
+      g.gain.setValueAtTime(0,s);g.gain.linearRampToValueAtTime(0.4,s+0.05);g.gain.exponentialRampToValueAtTime(0.001,s+0.3);
+      o.start(s);o.stop(s+0.35);
+    });
+  }catch(e){}
+}
+
+window.toggleSound=()=>{ soundOn=!soundOn; document.getElementById('soundTog').classList.toggle('on',soundOn); };
+
+// ── render ───────────────────────────────────────────────────
+function render(){
+  const feed=document.getElementById('visitFeed');
+  const empty=document.getElementById('emptyMsg');
+  const visible=allEntries.filter(e=>isOnDate(e.timestamp,filterDateVal));
+  if(!visible.length){ feed.innerHTML=''; feed.appendChild(empty); return; }
+  feed.innerHTML='';
+  visible.forEach((e,i)=>{
+    const bc=badge(e.reason), isNew=(i<newBatch);
+    const d=document.createElement('div');
+    d.className='vc'+(isNew?' new':'');
+    const earlyExtra = (e.reason==='Early Child Pickup' && e.earlyReason) ? `<span style="font-size:11px;background:#fff7ed;color:#c2410c;border:1px solid #fed7aa;border-radius:4px;padding:1px 6px;margin-left:4px">🏃 ${e.earlyReason}</span>` : '';
+    d.innerHTML=`${isNew?'<div class="ntag">NEW</div>':''}<div class="av av-${bc}">${initials(e.studentName)}</div><div class="vi"><div class="vn">${e.studentName||'Unknown'}</div><div class="vm"><span class="vcls">${e.className||'—'}</span><span class="vt">${emoji(e.reason)} ${fmt(e.timestamp)}</span>${earlyExtra}</div></div><div class="badge b-${bc}">${e.reason||'Visit'}</div>`;
+    feed.appendChild(d);
+  });
+}
+
+function updateStats(){
+  const src=allEntries.filter(e=>isOnDate(e.timestamp,filterDateVal||new Date().toISOString().slice(0,10)));
+  document.getElementById('st-total').textContent=src.length;
+  document.getElementById('st-pickup').textContent=src.filter(e=>badge(e.reason)==='pickup').length;
+  document.getElementById('st-principal').textContent=src.filter(e=>badge(e.reason)==='principal').length;
+  document.getElementById('st-vp').textContent=src.filter(e=>badge(e.reason)==='vp').length;
+  document.getElementById('st-teacher').textContent=src.filter(e=>badge(e.reason)==='teacher').length;
+}
+
+window.applyFilter=()=>{ filterDateVal=document.getElementById('filterDate').value; render(); updateStats(); };
+window.clearFilter=()=>{ filterDateVal=new Date().toISOString().slice(0,10); document.getElementById('filterDate').value=filterDateVal; render(); updateStats(); };
+
+window.downloadCSV=()=>{
+  const src=allEntries.filter(e=>isOnDate(e.timestamp,filterDateVal));
+  if(!src.length){alert('No entries to export for selected date');return}
+  const rows=[['Timestamp','Student Name','Class','Reason']];
+  src.forEach(e=>rows.push([e.timestamp,e.studentName,e.className,e.reason]));
+  const csv=rows.map(r=>r.map(c=>`"${(c||'').replace(/"/g,'""')}"`).join(',')).join('\r\n');
+  const a=document.createElement('a');
+  a.href='data:text/csv;charset=utf-8,\uFEFF'+encodeURIComponent(csv);
+  a.download=`visitors_${filterDateVal||'all'}.csv`;
+  a.click();
+};
+
+window.clearTodayConfirm=async()=>{
+  const today=new Date().toISOString().slice(0,10);
+  const count=allEntries.filter(e=>isOnDate(e.timestamp,today)).length;
+  if(!count){alert('No entries today');return}
+  if(!confirm(`Delete all ${count} entries for today?`))return;
+  if(db){
+    const snap=await getDocs(collection(db,'visitors'));
+    const dels=[];
+    snap.forEach(d=>{ if(isOnDate(d.data().timestamp,today)) dels.push(deleteDoc(d.ref)); });
+    await Promise.all(dels);
+  }
+};
+
+// ── save config ──────────────────────────────────────────────
+window.saveAndConnect = function(){
+  const cfg = {
+    apiKey:            document.getElementById('fb-apiKey').value.trim(),
+    authDomain:        document.getElementById('fb-authDomain').value.trim(),
+    projectId:         document.getElementById('fb-projectId').value.trim(),
+    storageBucket:     document.getElementById('fb-storageBucket').value.trim(),
+    messagingSenderId: document.getElementById('fb-msid').value.trim(),
+    appId:             document.getElementById('fb-appId').value.trim()
+  };
+  if(!cfg.apiKey||!cfg.projectId){ alert('Please fill in at least apiKey and projectId'); return; }
+  localStorage.setItem('school_fb_cfg', JSON.stringify(cfg));
+  initFB(cfg);
+};
+
+// ── download config.js for Netlify re-deploy ─────────────────
+window.downloadConfigJs = function(){
+  const saved = localStorage.getItem('school_fb_cfg');
+  if(!saved){ alert('Save your Firebase config first'); return; }
+  const cfg = JSON.parse(saved);
+  const content = `// SCHOOL VISITOR SYSTEM — Firebase Configuration\n// This file is loaded by both index.html and admin.html\nwindow.SCHOOL_FIREBASE_CONFIG = ${JSON.stringify(cfg, null, 2)};\n`;
+  const a = document.createElement('a');
+  a.href = 'data:text/javascript;charset=utf-8,' + encodeURIComponent(content);
+  a.download = 'config.js';
+  a.click();
+};
+
+// ── QR ───────────────────────────────────────────────────────
+window.generateQR = function(){
+  const url = document.getElementById('formUrl').value.trim();
+  if(!url){ alert('Enter your Netlify URL first'); return; }
+  const qrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=220x220&margin=10&data=${encodeURIComponent(url)}`;
+  document.getElementById('qrBox').innerHTML=`<img id="qrImg" src="${qrUrl}" style="width:160px;height:160px;border-radius:8px;border:4px solid white;box-shadow:0 2px 12px rgba(0,0,0,0.12)"><div class="qrhint" style="font-size:11px;margin-top:4px">Scan → parent form opens</div>`;
+  document.getElementById('qrBadge').textContent='Ready';
+  document.getElementById('qrBadge').className='sbadge ok';
+  localStorage.setItem('school_form_url', url);
+};
+
+window.printQR = function(){
+  const img = document.getElementById('qrImg');
+  if(!img){ alert('Generate the QR code first'); return; }
+  const w = window.open('','_blank','width=520,height=680');
+  w.document.write(`<!DOCTYPE html><html><head><title>Gate QR</title><style>body{font-family:sans-serif;text-align:center;padding:40px;background:white}img{width:280px;height:280px;border:3px solid #ddd;border-radius:12px;padding:10px}h1{font-size:22px;color:#1a2980;margin:24px 0 8px}p{color:#6b7280;font-size:14px;max-width:320px;margin:0 auto;line-height:1.6}.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;max-width:320px;margin:20px auto;font-size:13px;text-align:left}.chip{border-radius:8px;padding:9px 13px;font-weight:600}.foot{margin-top:30px;padding-top:16px;border-top:1px solid #e5e7eb;font-size:12px;color:#9ca3af}</style></head><body><img src="${img.src}"><h1>🏫 School Visitor Check-In</h1><p>Scan this QR code with your phone camera to notify the admin desk</p><div class="grid"><div class="chip" style="background:#fef3c7;color:#92400e">🚗 Early Child Pickup</div><div class="chip" style="background:#fee2e2;color:#991b1b">🏛️ Principal Meeting</div><div class="chip" style="background:#ede9fe;color:#5b21b6">🎓 Vice Principal Meeting</div><div class="chip" style="background:#d1fae5;color:#065f46">📚 Teacher Meeting</div></div><div class="foot">Please wait at the reception area after submitting</div><script>window.onload=()=>window.print()<\/script></body></html>`);
+  w.document.close();
+};
+
+// ── restore on load ──────────────────────────────────────────
+const today = new Date().toISOString().slice(0,10);
+document.getElementById('filterDate').value = today;
+filterDateVal = today;
+
+// 1. Try config.js (from Netlify deployment)
+const cfgFromFile = window.SCHOOL_FIREBASE_CONFIG;
+if(cfgFromFile && cfgFromFile.apiKey && !cfgFromFile.apiKey.includes('PASTE')){
+  document.getElementById('fb-apiKey').value       = cfgFromFile.apiKey;
+  document.getElementById('fb-authDomain').value   = cfgFromFile.authDomain||'';
+  document.getElementById('fb-projectId').value    = cfgFromFile.projectId;
+  document.getElementById('fb-storageBucket').value= cfgFromFile.storageBucket||'';
+  document.getElementById('fb-msid').value         = cfgFromFile.messagingSenderId||'';
+  document.getElementById('fb-appId').value        = cfgFromFile.appId||'';
+  initFB(cfgFromFile);
+}
+// 2. Try localStorage (entered in admin desk previously)
+else {
+  const saved = localStorage.getItem('school_fb_cfg');
+  if(saved){
+    try{
+      const cfg = JSON.parse(saved);
+      document.getElementById('fb-apiKey').value       = cfg.apiKey||'';
+      document.getElementById('fb-authDomain').value   = cfg.authDomain||'';
+      document.getElementById('fb-projectId').value    = cfg.projectId||'';
+      document.getElementById('fb-storageBucket').value= cfg.storageBucket||'';
+      document.getElementById('fb-msid').value         = cfg.messagingSenderId||'';
+      document.getElementById('fb-appId').value        = cfg.appId||'';
+      initFB(cfg);
+    }catch(e){}
+  }
+}
+
+const savedUrl = localStorage.getItem('school_form_url');
+if(savedUrl){ document.getElementById('formUrl').value=savedUrl; setTimeout(generateQR,500); }
+
+setInterval(clock, 5000);
+</script>
+</body>
+</html>

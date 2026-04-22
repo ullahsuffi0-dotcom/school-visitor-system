@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Unaizah International School — Visitor Check-In</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{min-height:100vh;background:#f0f4ff;font-family:'Plus Jakarta Sans',sans-serif;display:flex;flex-direction:column;align-items:center;padding:0 0 40px}
+.top-bar{width:100%;background:#1a2980;padding:16px 24px;display:flex;align-items:center;gap:12px;box-shadow:0 2px 12px rgba(26,41,128,0.3)}
+.school-icon{width:40px;height:40px;background:rgba(255,255,255,0.15);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:22px}
+.school-name{color:white;font-size:16px;font-weight:700}
+.school-sub{color:rgba(255,255,255,0.65);font-size:12px;margin-top:1px}
+.card{width:100%;max-width:480px;background:white;border-radius:20px;margin:24px 16px 0;box-shadow:0 8px 40px rgba(26,41,128,0.1);overflow:hidden}
+.card-header{background:linear-gradient(135deg,#1a2980,#26d0ce);padding:28px 28px 24px;color:white}
+.card-header h1{font-size:22px;font-weight:700;letter-spacing:-0.5px;margin-bottom:4px}
+.card-header p{font-size:14px;opacity:0.8}
+.card-body{padding:28px}
+.field-group{margin-bottom:20px}
+label{display:block;font-size:13px;font-weight:600;color:#374151;margin-bottom:8px}
+.req{color:#ef4444;margin-left:3px}
+input[type=text]{width:100%;border:2px solid #e5e7eb;border-radius:12px;padding:14px 16px;font-size:16px;font-family:'Plus Jakarta Sans',sans-serif;color:#111827;outline:none;transition:border-color 0.2s;background:#fafafa}
+input[type=text]:focus{border-color:#1a2980;background:white;box-shadow:0 0 0 4px rgba(26,41,128,0.08)}
+input[type=text].err{border-color:#ef4444;background:#fff5f5}
+.reason-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.ro{position:relative}
+.ro input{position:absolute;opacity:0;width:0;height:0}
+.rl{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:18px 12px;border:2px solid #e5e7eb;border-radius:14px;cursor:pointer;transition:all 0.15s;background:#fafafa;text-align:center;min-height:100px}
+.rl:hover{border-color:#a5b4fc;background:#f5f3ff}
+.ro input:checked+.rl{border-color:#1a2980;background:#eef2ff;box-shadow:0 0 0 3px rgba(26,41,128,0.1)}
+.ri{font-size:28px;line-height:1}
+.rt{font-size:12px;font-weight:600;color:#374151;line-height:1.3}
+.ro input:checked+.rl .rt{color:#1a2980}
+.errmsg{font-size:12px;color:#ef4444;margin-top:5px;display:none}
+.submit-btn{width:100%;background:linear-gradient(135deg,#1a2980,#26d0ce);color:white;border:none;border-radius:14px;padding:17px;font-size:17px;font-weight:700;font-family:'Plus Jakarta Sans',sans-serif;cursor:pointer;margin-top:8px;transition:opacity 0.2s,transform 0.1s}
+.submit-btn:hover{opacity:0.92}
+.submit-btn:active{transform:scale(0.98)}
+.submit-btn:disabled{opacity:0.5;cursor:not-allowed}
+.divider{height:1px;background:#f3f4f6;margin:20px 0}
+.time-badge{display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,0.15);border-radius:20px;padding:6px 14px;font-size:13px;color:white;margin-bottom:16px;font-weight:500}
+.td{width:8px;height:8px;background:#10b981;border-radius:50%}
+.sc{display:none;flex-direction:column;align-items:center;padding:48px 28px;text-align:center}
+.scircle{width:90px;height:90px;background:linear-gradient(135deg,#10b981,#059669);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:40px;margin-bottom:24px;animation:popin 0.4s cubic-bezier(0.175,0.885,0.32,1.275)}
+@keyframes popin{from{transform:scale(0);opacity:0}to{transform:scale(1);opacity:1}}
+.stitle{font-size:24px;font-weight:700;color:#111827;margin-bottom:8px}
+.sdetail{font-size:15px;color:#6b7280;line-height:1.6;margin-bottom:32px}
+.sdetail strong{color:#1a2980}
+.newbtn{background:#1a2980;color:white;border:none;border-radius:12px;padding:14px 32px;font-size:15px;font-weight:600;font-family:'Plus Jakarta Sans',sans-serif;cursor:pointer}
+.newbtn:hover{opacity:0.85}
+.err-box{background:#fee2e2;border:1px solid #fca5a5;border-radius:10px;padding:14px;font-size:13px;color:#991b1b;margin-bottom:16px;display:none;line-height:1.5}
+@keyframes fadeIn{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:translateY(0)}}
+</style>
+</head>
+<body>
+<div class="top-bar">
+  <div class="school-icon">🏫</div>
+  <div>
+    <div class="school-name">Unaizah International School</div>
+    <div class="school-sub">Visitor Check-In — Please fill in your details below</div>
+  </div>
+</div>
+
+<div class="card" id="mainCard">
+  <div class="card-header">
+    <div class="time-badge"><div class="td"></div><span id="clock">--:--</span></div>
+    <h1>Welcome to Unaizah International School</h1>
+    <p>The admin desk will be notified immediately</p>
+  </div>
+  <div class="card-body">
+    <div class="err-box" id="errBox"></div>
+    <div class="field-group">
+      <label>Student's Full Name <span class="req">*</span></label>
+      <input type="text" id="studentName" placeholder="e.g. Ahmed Al-Rashid" autocomplete="off">
+      <div class="errmsg" id="en">Please enter the student's name</div>
+    </div>
+    <div class="field-group">
+      <label>Class / Grade <span class="req">*</span></label>
+      <input type="text" id="className" placeholder="e.g. Grade 3A" autocomplete="off">
+      <div class="errmsg" id="ec">Please enter the class</div>
+    </div>
+    <div class="divider"></div>
+    <div class="field-group">
+      <label>Reason for Visit <span class="req">*</span></label>
+      <div class="reason-grid">
+        <div class="ro"><input type="radio" name="reason" id="r1" value="Early Child Pickup" onchange="toggleEarlyLeaving()"><label class="rl" for="r1"><span class="ri">🚗</span><span class="rt">Early Child Pickup</span></label></div>
+        <div class="ro"><input type="radio" name="reason" id="r2" value="Principal Meeting" onchange="toggleEarlyLeaving()"><label class="rl" for="r2"><span class="ri">🏛️</span><span class="rt">Principal Meeting</span></label></div>
+        <div class="ro"><input type="radio" name="reason" id="r3" value="Vice Principal Meeting" onchange="toggleEarlyLeaving()"><label class="rl" for="r3"><span class="ri">🎓</span><span class="rt">Vice Principal Meeting</span></label></div>
+        <div class="ro"><input type="radio" name="reason" id="r4" value="Teacher Meeting" onchange="toggleEarlyLeaving()"><label class="rl" for="r4"><span class="ri">📚</span><span class="rt">Teacher Meeting</span></label></div>
+      </div>
+      <div class="errmsg" id="er">Please select a reason</div>
+
+      <!-- Pops up ONLY when Early Child Pickup is selected -->
+      <div id="earlyLeavingBox" style="display:none;margin-top:14px;background:#fff7ed;border:2px solid #fed7aa;border-radius:14px;padding:18px;animation:fadeIn 0.25s ease">
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:12px">
+          <span style="font-size:20px">🏃</span>
+          <span style="font-size:13px;font-weight:700;color:#c2410c">Reason for Early Pickup</span>
+        </div>
+        <div style="display:grid;gap:8px">
+          <div class="ro"><input type="radio" name="earlyReason" id="el1" value="Medical / Health Reason"><label class="rl" for="el1" style="flex-direction:row;justify-content:flex-start;gap:10px;min-height:50px;padding:12px 16px;border-color:#fed7aa;background:#fff"><span style="font-size:18px">🏥</span><span class="rt" style="font-size:12px;text-align:left">Medical / Health Reason</span></label></div>
+          <div class="ro"><input type="radio" name="earlyReason" id="el2" value="Family Emergency"><label class="rl" for="el2" style="flex-direction:row;justify-content:flex-start;gap:10px;min-height:50px;padding:12px 16px;border-color:#fed7aa;background:#fff"><span style="font-size:18px">🆘</span><span class="rt" style="font-size:12px;text-align:left">Family Emergency</span></label></div>
+          <div class="ro"><input type="radio" name="earlyReason" id="el3" value="Doctor / Appointment"><label class="rl" for="el3" style="flex-direction:row;justify-content:flex-start;gap:10px;min-height:50px;padding:12px 16px;border-color:#fed7aa;background:#fff"><span style="font-size:18px">📋</span><span class="rt" style="font-size:12px;text-align:left">Doctor / Appointment</span></label></div>
+          <div class="ro"><input type="radio" name="earlyReason" id="el4" value="Travel / Trip"><label class="rl" for="el4" style="flex-direction:row;justify-content:flex-start;gap:10px;min-height:50px;padding:12px 16px;border-color:#fed7aa;background:#fff"><span style="font-size:18px">✈️</span><span class="rt" style="font-size:12px;text-align:left">Travel / Trip</span></label></div>
+          <div class="ro"><input type="radio" name="earlyReason" id="el5" value="Other"><label class="rl" for="el5" style="flex-direction:row;justify-content:flex-start;gap:10px;min-height:50px;padding:12px 16px;border-color:#fed7aa;background:#fff"><span style="font-size:18px">📝</span><span class="rt" style="font-size:12px;text-align:left">Other</span></label></div>
+        </div>
+        <div class="errmsg" id="eel" style="color:#c2410c;margin-top:6px">Please select a reason for early pickup</div>
+      </div>
+    </div>
+    <button class="submit-btn" onclick="submitForm()" id="submitBtn">Notify Admin Desk →</button>
+  </div>
+</div>
+
+<div class="card" id="successCard" style="display:none">
+  <div class="sc" style="display:flex">
+    <div class="scircle">✓</div>
+    <div class="stitle">Admin Notified!</div>
+    <div class="sdetail"><strong id="sn"></strong> from <strong id="sc2"></strong><br><span id="sr"></span><br><br>Please wait at the reception area.<br>Staff will attend to you shortly.</div>
+    <button class="newbtn" onclick="resetForm()">Submit Another Visit</button>
+  </div>
+</div>
+
+<!-- Load config.js first (contains Firebase config) -->
+<script src="config.js"></script>
+
+<script type="module">
+import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js';
+import { getFirestore, collection, addDoc, serverTimestamp } from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js';
+
+// Clock
+function tick(){ document.getElementById('clock').textContent = new Date().toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit',hour12:true}); }
+tick(); setInterval(tick, 10000);
+
+// Firebase init
+let db = null;
+const cfg = window.SCHOOL_FIREBASE_CONFIG;
+if (cfg && cfg.apiKey && !cfg.apiKey.includes('PASTE')) {
+  try {
+    const app = initializeApp(cfg);
+    db = getFirestore(app);
+  } catch(e) {
+    showErr('Firebase configuration error: ' + e.message);
+  }
+} else {
+  showErr('Firebase not configured yet. Please ask your admin to complete setup.');
+}
+
+function showErr(msg) {
+  const b = document.getElementById('errBox');
+  b.textContent = '⚠️ ' + msg;
+  b.style.display = 'block';
+}
+
+// Show/hide early leaving sub-options when Early Child Pickup is selected
+window.toggleEarlyLeaving = function() {
+  const sel = document.querySelector('input[name="reason"]:checked');
+  const box = document.getElementById('earlyLeavingBox');
+  if (sel && sel.value === 'Early Child Pickup') {
+    box.style.display = 'block';
+  } else {
+    box.style.display = 'none';
+    document.querySelectorAll('input[name="earlyReason"]').forEach(r => r.checked = false);
+    document.getElementById('eel').style.display = 'none';
+  }
+};
+
+window.submitForm = async function() {
+  const name = document.getElementById('studentName').value.trim();
+  const cls  = document.getElementById('className').value.trim();
+  const rel  = document.querySelector('input[name="reason"]:checked');
+  let ok = true;
+
+  // Clear errors
+  ['en','ec','er','eel'].forEach(id => document.getElementById(id).style.display = 'none');
+  ['studentName','className'].forEach(id => document.getElementById(id).classList.remove('err'));
+
+  if (!name) { document.getElementById('en').style.display='block'; document.getElementById('studentName').classList.add('err'); ok=false; }
+  if (!cls)  { document.getElementById('ec').style.display='block'; document.getElementById('className').classList.add('err'); ok=false; }
+  if (!rel)  { document.getElementById('er').style.display='block'; ok=false; }
+
+  // If Early Child Pickup, also require sub-reason
+  let earlyReason = '';
+  if (rel && rel.value === 'Early Child Pickup') {
+    const earlyRel = document.querySelector('input[name="earlyReason"]:checked');
+    if (!earlyRel) { document.getElementById('eel').style.display='block'; ok=false; }
+    else earlyReason = earlyRel.value;
+  }
+
+  if (!ok) return;
+
+  const btn = document.getElementById('submitBtn');
+  btn.textContent = 'Sending…'; btn.disabled = true;
+
+  const now = new Date();
+  const entry = {
+    studentName:  name,
+    className:    cls,
+    reason:       rel.value,
+    earlyReason:  earlyReason,   // sub-reason for early pickup (empty for others)
+    timestamp:    now.toISOString(),
+    date:         now.toLocaleDateString('en-CA'),
+    createdAt:    serverTimestamp()
+  };
+
+  try {
+    if (db) {
+      await addDoc(collection(db, 'visitors'), entry);
+    } else {
+      throw new Error('Firebase not connected');
+    }
+    document.getElementById('mainCard').style.display = 'none';
+    document.getElementById('successCard').style.display = 'block';
+    document.getElementById('sn').textContent  = name;
+    document.getElementById('sc2').textContent = cls;
+    document.getElementById('sr').textContent  = rel.value + (earlyReason ? ' — ' + earlyReason : '');
+  } catch(e) {
+    btn.textContent = 'Notify Admin Desk →'; btn.disabled = false;
+    showErr('Could not send. Please check your internet and try again. (' + e.message + ')');
+  }
+};
+
+window.resetForm = function() {
+  document.getElementById('studentName').value = '';
+  document.getElementById('className').value   = '';
+  document.querySelectorAll('input[name="reason"]').forEach(r => r.checked = false);
+  document.querySelectorAll('input[name="earlyReason"]').forEach(r => r.checked = false);
+  document.getElementById('earlyLeavingBox').style.display = 'none';
+  document.getElementById('errBox').style.display = 'none';
+  ['en','ec','er','eel'].forEach(id => document.getElementById(id).style.display = 'none');
+  const btn = document.getElementById('submitBtn');
+  btn.textContent = 'Notify Admin Desk →'; btn.disabled = false;
+  document.getElementById('successCard').style.display = 'none';
+  document.getElementById('mainCard').style.display = 'block';
+};
+</script>
+</body>
+</html>
